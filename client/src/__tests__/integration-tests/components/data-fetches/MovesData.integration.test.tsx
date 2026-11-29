@@ -1,8 +1,11 @@
+/**
+ * @jest-environment node
+ */
 import fetchDetailsData from '../../../../lib/fetch-details-data';
 import 'jest-extended';
 import nock from 'nock';
 import axios from 'axios';
-axios.defaults.adapter = require('axios/lib/adapters/http');
+axios.defaults.adapter = 'http';
 
 describe('Testing moves data fetch', () => {
   afterEach(nock.cleanAll);

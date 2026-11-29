@@ -1,11 +1,15 @@
 import '@testing-library/jest-dom';
 import 'jest-extended/all'; // Needed for tests to recognize jest functions
-import './src/util/matchMedia.mock';
 import React from 'react';
 import { useParams } from 'react-router-dom';
 global.React = React
-const noop = () => { };
-Object.defineProperty(window, 'scrollTo', { value: noop, writable: true });
+
+// Browser-only mocks. Network tests run with `@jest-environment node`, where there is no window.
+if (typeof window !== 'undefined') {
+  require('./src/util/matchMedia.mock');
+  const noop = () => { };
+  Object.defineProperty(window, 'scrollTo', { value: noop, writable: true });
+}
 
 // Mock useParams() behavior
 jest.mock('react-router-dom', () => ({

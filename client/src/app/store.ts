@@ -1,4 +1,4 @@
-import { configureStore, PreloadedState, ThunkAction, Action, combineReducers } from '@reduxjs/toolkit';
+import { configureStore, ThunkAction, Action, combineReducers } from '@reduxjs/toolkit';
 import userReducer from '../features/account/userSlice';
 import fighterArrayReducer from '../features/fighters/fightersArraySlice';
 import favortingReducer from '../features/favorites/favoritingSlice';
@@ -9,7 +9,7 @@ const rootReducer = combineReducers({
   favoriting: favortingReducer,
 })
 
-export function setupStore(preloadedState?: PreloadedState<RootState>) {
+export function setupStore(preloadedState?: Partial<RootState>) {
   return configureStore({
     reducer: rootReducer,
     preloadedState

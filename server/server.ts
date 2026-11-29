@@ -1,7 +1,7 @@
 import ClientError from "./client-error";
 import errorMiddleware from "./error-middleware";
 const path = require('path');
-require('dotenv').config({ path: '../.env' });
+require('dotenv').config({ path: '../.env', quiet: true });
 var express = require('express');
 var db = require('./db/conn');
 const port = process.env.PORT || 5000;
@@ -33,7 +33,7 @@ app.use('/api', (req: any, res: any) => {
 });
 
 // Serve index.html for everything else (for SPA routing)
-app.get('*', (req: any, res: any) => {
+app.get('/{*splat}', (req: any, res: any) => {
   res.sendFile(path.resolve(__dirname, '../../client/dist/index.html'));
 });
 

@@ -5,12 +5,11 @@
     "lib": ["DOM", "DOM.Iterable", "ESNext"],
     "allowJs": false,
     "skipLibCheck": true,
-    "esModuleInterop": false,
     "allowSyntheticDefaultImports": true,
     "strict": true,
     "forceConsistentCasingInFileNames": true,
     "module": "ESNext",
-    "moduleResolution": "Node",
+    "moduleResolution": "Bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
@@ -22,7 +21,8 @@
   ],
   "exclude": [
     "src/__tests__/**",
-    "src/util/test-utils.tsx"
+    "src/util/test-utils.tsx",
+    "src/util/matchMedia.mock.ts"
   ],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

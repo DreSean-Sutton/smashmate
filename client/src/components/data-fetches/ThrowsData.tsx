@@ -52,7 +52,7 @@ export default function ThrowsData() {
       <FetchDataFail data={'Grabs/Throws'} />
     );
   } else {
-    const renderThrows = (grapple: ThrowProps): JSX.Element => {
+    const renderThrows = (grapple: ThrowProps): React.JSX.Element => {
       return (
         <React.Fragment key={grapple.throwId}>
           <tr>

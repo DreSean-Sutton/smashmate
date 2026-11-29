@@ -16,7 +16,7 @@ interface StatProps {
   statValue: string
 }
 
-export default function StatsData(): JSX.Element {
+export default function StatsData(): React.JSX.Element {
   const [stats, setStats] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [fetchFailed, setFetchFailed] = useState(false);
