@@ -6,13 +6,14 @@ import 'jest-extended';
 import nock from 'nock';
 import axios from 'axios';
 axios.defaults.adapter = 'http';
+import { FIGHTER_API_URL } from '../../../../lib/fighter-api-url';
 
 
 describe('Testing movement data fetching', () => {
   afterEach(nock.cleanAll);
 
   it('sends movement data on 200 status code', async () => {
-    nock('https://the-ultimate-api.dreseansutton.com')
+    nock(FIGHTER_API_URL)
       .get('/api/get/fighters/data/movements?fighter=inkling')
       .reply(200, {
         "activeFrames": "3-17",
@@ -49,7 +50,7 @@ describe('Testing movement data fetching', () => {
     expect(data.type).toMatch('movement');
   })
   it('sends error message on 400 status', async () => {
-    nock('https://the-ultimate-api.dreseansutton.com')
+    nock(FIGHTER_API_URL)
       .get('/api/get/fighters/data/movements?fighter=inklingsssss')
       .reply(400, { error: 'inklingsssss doesn\'t exist' })
       const { status, data } = await fetchDetailsData('movements', 'inklingsssss');

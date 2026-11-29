@@ -45,6 +45,6 @@ app.listen(port, () => {
     console.error('Mongoose connection error: ', err);
   });
   db.once('open', () => {
-    console.log('Successfully connected using Mongoose');
+    console.log(`Successfully connected on port ${port} using Mongoose`);
   });
 });
