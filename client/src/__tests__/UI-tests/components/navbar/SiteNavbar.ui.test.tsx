@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event'
 import '@testing-library/jest-dom';
 import 'jest-extended';
 import axios from 'axios';
-axios.defaults.adapter = require('axios/lib/adapters/http');
+axios.defaults.adapter = 'http';
 import { renderWithProviders } from '../../../../util/test-utils';
 
 describe('Testing SiteNavbar UI/UX', () => {

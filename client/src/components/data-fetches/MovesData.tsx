@@ -55,7 +55,7 @@ export default function MovesData() {
       <FetchDataFail data='Moves'/>
     );
   } else {
-    const renderMoves = (move: MoveProps): JSX.Element => {
+    const renderMoves = (move: MoveProps): React.JSX.Element => {
       return (
         <React.Fragment key={move.moveId}>
           <tr>

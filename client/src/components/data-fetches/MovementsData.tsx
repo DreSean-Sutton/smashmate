@@ -52,7 +52,7 @@ export default function MovementsData() {
     );
   } else {
 
-    const renderMovements = (movement: MovementProps): JSX.Element => {
+    const renderMovements = (movement: MovementProps): React.JSX.Element => {
       return (
         <React.Fragment key={movement.movementId}>
           <tr>

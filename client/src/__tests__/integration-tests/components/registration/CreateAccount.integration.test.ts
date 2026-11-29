@@ -1,7 +1,10 @@
+/**
+ * @jest-environment node
+ */
 import 'jest-extended';
 import nock from 'nock';
 import axios from 'axios';
-axios.defaults.adapter = require('axios/lib/adapters/http');
+axios.defaults.adapter = 'http';
 
 describe('Registration creation route', () => {
   afterEach(nock.cleanAll);

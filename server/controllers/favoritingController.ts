@@ -6,7 +6,7 @@ export async function updateFavorites(req: any, res: any, next: Function) {
     const upsertResult = await Profile.findOneAndUpdate(
       { email: req.body.email },
       { $set: { favorites: req.body.favorites } },
-      { upsert: true, new: true }).select('favorites');
+      { upsert: true, returnDocument: 'after' }).select('favorites');
     res.status(201).json(upsertResult.toObject());
   } catch(e) {
     console.error('Favorite updating failed: ', e);
