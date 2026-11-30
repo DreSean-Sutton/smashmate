@@ -77,11 +77,17 @@ export default function App() {
   async function fetchFighters() {
     setIsLoading(true);
     const result = await getFighters();
+    // getFighters returns { error } instead of an array when the request fails
+    if (!Array.isArray(result)) {
+      console.error('Fetching fighters failed: ', result?.error);
+      setIsLoading(false);
+      return;
+    }
     const objResult: any = { length: 0, fighterData: {} };
-    result.map((elem: any) => {
+    result.forEach((elem: any) => {
       objResult.fighterData[elem.fighter] = elem;
       objResult.length++;
-    })
+    });
     dispatch(setFighterArray(objResult));
     setIsLoading(false);
   }
