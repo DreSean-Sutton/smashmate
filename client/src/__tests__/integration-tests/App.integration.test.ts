@@ -6,13 +6,14 @@ import 'jest-extended';
 import nock from 'nock';
 import axios from 'axios';
 axios.defaults.adapter = 'http';
+import { FIGHTER_API_URL } from '../../lib/fighter-api-url';
 import getFighters from '../../lib/fetch-fighters';
 
 describe("testing /api/get/fighters route", () => {
   afterEach(nock.cleanAll);
 
   it("Returns an array of fighters with 200 status code", async () => {
-    nock('https://the-ultimate-api.dreseansutton.com')
+    nock(FIGHTER_API_URL)
       .persist()
       .get('/api/get/fighters')
       .reply(200, [
@@ -48,7 +49,7 @@ describe("testing /api/get/fighters route", () => {
   })
 
   it("Returns an error on 404 response", async () => {
-    nock('https://the-ultimate-api.dreseansutton.com')
+    nock(FIGHTER_API_URL)
       .persist()
       .get('/api/get/fighters')
       .reply(404)
