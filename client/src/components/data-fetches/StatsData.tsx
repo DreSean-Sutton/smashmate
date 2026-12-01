@@ -25,8 +25,8 @@ export default function StatsData(): React.JSX.Element {
   async function fetchData() {
     setIsLoading(true);
     const { status, data } = await fetchDetailsData('stats', fighter);
-    if (status !== 200) return setFetchFailed(true);
     setIsLoading(false);
+    if (status !== 200) return setFetchFailed(true);
     setStats(data);
   }
 

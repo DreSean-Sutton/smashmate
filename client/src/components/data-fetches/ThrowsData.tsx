@@ -27,8 +27,8 @@ export default function ThrowsData() {
   async function fetchData() {
     setIsLoading(true);
     const { status, data } = await fetchDetailsData('throws', fighter);
-    if (status !== 200) return setFetchFailed(true);
     setIsLoading(false);
+    if (status !== 200) return setFetchFailed(true);
     setThrows(data);
   }
 

@@ -26,8 +26,8 @@ export default function MovementsData() {
   async function fetchData() {
     setIsLoading(true);
     const { status, data } = await fetchDetailsData('movements', fighter);
-    if(status !== 200) return setFetchFailed(true);
     setIsLoading(false);
+    if(status !== 200) return setFetchFailed(true);
     setMovements(data);
   }
 
