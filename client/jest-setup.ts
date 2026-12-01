@@ -9,6 +9,9 @@ if (typeof window !== 'undefined') {
   require('./src/util/matchMedia.mock');
   const noop = () => { };
   Object.defineProperty(window, 'scrollTo', { value: noop, writable: true });
+
+  // App persists guest favorites to localStorage; don't let them leak between tests
+  afterEach(() => localStorage.clear());
 }
 
 // Mock useParams() behavior

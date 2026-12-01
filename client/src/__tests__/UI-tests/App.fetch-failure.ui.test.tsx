@@ -1,7 +1,5 @@
-import App from '../../App';
-import React from 'react';
 import { screen } from '@testing-library/react';
-import '@testing-library/jest-dom';
+import App from '../../App';
 import { renderWithProviders } from '../../util/test-utils';
 
 // Simulate the fighter API being down or returning an error

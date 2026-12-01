@@ -28,7 +28,7 @@ cd client && npx jest -t "renders without crashing"        # by test name
 cd server && npx jest --watchAll=false
 ```
 
-- The client Jest config in `client/package.json` enforces a 90% global line-coverage threshold. Current coverage is about 70%, so jest exits with code 1 even when every test passes. Check the pass/fail counts, not only the exit code.
+- The client Jest config in `client/package.json` enforces a 90% global line-coverage threshold, so running a single file reports a threshold failure. Add `--coverage=false` when running a subset. `main.tsx` and the test helpers in `src/util/` are excluded from coverage.
 - There is no lint script.
 
 ## Architecture
@@ -71,13 +71,23 @@ The server reads `../.env` relative to `server/`, so the file lives at the repo 
 
 ### Tests
 
-- Client tests live in `client/src/__tests__/` and are split into `UI-tests/` and `integration-tests/`.
-- Render components with `renderWithProviders` from `client/src/util/test-utils.tsx`. It wraps them in a Router and a fresh store, and takes an optional `preloadedState`.
+- Client tests live in `client/src/__tests__/` and are split into three folders:
+  - `UI-tests/`: components, rendered with Testing Library.
+  - `integration-tests/`: the `lib/` fetch helpers against nock.
+  - `unit-tests/`: reducers and plain functions.
+- Every file under `__tests__/` is run as a test suite. Shared data such as `testFighters`, `testFighterArray` and `testUser` lives in `client/src/util/test-fixtures.ts` instead.
+- Render components with `renderWithProviders` from `client/src/util/test-utils.tsx`. It wraps them in a `BrowserRouter` and a fresh store, takes an optional `preloadedState` and returns the `store`.
+  - The store keeps fighters under `fighterArray.fighters`, so preload them as `{ fighterArray: { fighters: testFighterArray } }`.
+  - Navigation changes the real `window.location`, so assert on `window.location.pathname`. Set the starting route with `window.history.pushState` in `beforeEach`.
+- `useParams` is mocked globally in `jest-setup.ts`, defaulting to `bayonetta`/`moves`. Override it with `(useParams as jest.Mock).mockReturnValue(...)` and reset it afterwards.
+- `jest-setup.ts` clears `localStorage` after every test, because guest favorites persist there.
+- Use `const user = userEvent.setup()` and `await` every interaction. `jest-dom`, `jest-extended` and the React JSX runtime are already loaded by the setup files, so don't import them in tests.
+- Component tests stub the server with `jest.spyOn(axios, 'post')` or with `jest.mock` of a `lib/` helper. nock is used only in the node-environment integration tests.
 - The integration tests mock HTTP with nock (`nock(FIGHTER_API_URL)`). Every nock-based test file needs both of these lines, or nock won't intercept the requests:
   - a `/** @jest-environment node */` docblock;
   - `axios.defaults.adapter = 'http'`.
 - `jest-polyfills.ts` (in `setupFiles`) polyfills TextEncoder and TextDecoder. `jest-setup.ts` (in `setupFilesAfterEnv`) guards its window-only mocks with `typeof window !== 'undefined'`, so the setup also works in the node environment.
-- Some client UI tests call the real fighter API, so the API at `FIGHTER_API_URL` must be running and healthy for them to pass.
+- `App.ui`, `Searchbar.ui` and part of `FighterDetails.ui` call the real fighter API, so the API at `FIGHTER_API_URL` must be running and healthy for them to pass. All other client tests mock it.
 - Server tests (`server/__tests__/routes/`) use supertest against `http://localhost:${PORT}`, with nock intercepting those same requests. They don't exercise the Express handlers, so a passing run says little about the server code.
 
 ## Deployment

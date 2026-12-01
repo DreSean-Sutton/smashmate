@@ -1,116 +1,80 @@
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useParams } from 'react-router-dom';
 import FighterDetails from '../../../pages/FighterDetails';
-import App from '../../../App';
-import React from 'react';
-import { BrowserRouter as Router, useParams } from 'react-router-dom';
-import { screen, waitFor, act } from '@testing-library/react';
-import '@testing-library/user-event';
-import userEvent from '@testing-library/user-event'
-import '@testing-library/jest-dom';
-import 'jest-extended';
 import { renderWithProviders } from '../../../util/test-utils';
+import { testFighterArray } from '../../../util/test-fixtures';
 
-describe("Testing fighterDetails", () => {
+// useParams is mocked globally in jest-setup.ts. Data tables call the real Ultimate API.
+const mockParams = (params: { fighter: string, currentDataType: string }) =>
+  (useParams as jest.Mock).mockReturnValue(params);
 
-  describe("testing arrows", () => {
-    afterEach(() => {
-      useParams.mockReturnValue({ fighter: 'bayonetta', currentDataType: 'moves' });
-    });
+function renderFighterDetails(options = {}) {
+  const user = userEvent.setup();
+  renderWithProviders(<FighterDetails />, options);
+  return user;
+}
 
-    test("previous arrow should switch shown data to previous fighter", async () => {
-      renderWithProviders(<App />);
-      await (waitFor(() => screen.findByText(/bayonetta/i), { timeout: 3000 }));
-      userEvent.click(screen.getByTestId(/^bayonetta$/i));
-      const leftArrow = await screen.findByTestId(/left-arrow/i);
-      userEvent.click(leftArrow);
-      const rightArrow = await screen.findByTestId(/right-arrow/);
-      useParams.mockReturnValue({ fighter: 'banjo' });
-      expect(await screen.findByText(/^banjo/i)).toBeInTheDocument();
-    });
+beforeEach(() => mockParams({ fighter: 'bayonetta', currentDataType: 'moves' }));
+afterAll(() => mockParams({ fighter: 'bayonetta', currentDataType: 'moves' }));
 
-    test("next arrow should switch shown data to next fighter", async () => {
-      renderWithProviders(<App />);
-      const rightArrow = await screen.findByTestId(/right-arrow/i);
-      userEvent.click(rightArrow);
-      const leftArrow = await screen.findByTestId(/left-arrow/);
-      useParams.mockReturnValue({ fighter: 'bowser' });
-      expect(await screen.findByText(/^bowser/i)).toBeInTheDocument();
+describe("FighterDetails arrows", () => {
+  const preloadedState = { fighterArray: { fighters: testFighterArray } };
 
-    });
+  it.each([
+    ['left', 'bayonetta', 'banjo'],
+    ['right', 'bayonetta', 'bowser'],
+    ['left', 'banjo', 'bowser'], // wraps from the first fighter to the last
+    ['right', 'bowser', 'banjo'], // wraps from the last fighter to the first
+  ])("the %s arrow on %s goes to %s", async (direction, fighter, expected) => {
+    mockParams({ fighter, currentDataType: 'moves' });
+    const user = renderFighterDetails({ preloadedState });
+
+    expect(screen.getByText(testFighterArray.fighterData[fighter].displayName)).toBeInTheDocument();
+    await user.click(screen.getByTestId(`${direction}-arrow`));
+    expect(window.location.pathname).toBe(`/character-details/${expected}/moves`);
   });
-  describe("Walking through Bayonetta's data", () => {
-    beforeEach(() => {
-      useParams.mockReturnValue({ fighter: 'bayonetta', currentDataType: 'moves' });
-    });
+});
 
-    it("opens the DataModal component when the data navbar is clicked", async () => {
-      renderWithProviders(<FighterDetails />);
-      const dataNavbar = await screen.findByTestId(/data-navbar/);
-      expect(dataNavbar).toBeInTheDocument();
-      userEvent.click(dataNavbar);
+describe("Walking through Bayonetta's data", () => {
+
+  it("opens the DataModal component when the data navbar is clicked", async () => {
+    const user = renderFighterDetails();
+    await user.click(screen.getByTestId(/data-navbar/));
+    const dataModal = await screen.findByTestId(/data-modal/);
+    for (const name of [/moves/i, /throws/i, /movements/i, /stats/i]) {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument();
+    }
+    await user.click(screen.getByRole('button', { name: /moves/i }));
+    expect(dataModal).not.toBeInTheDocument();
+  });
+
+  it("closes the DataModal component when the outside of the modal is clicked", async () => {
+    const user = renderFighterDetails();
+    await user.click(screen.getByTestId(/data-navbar/));
+    const dataModal = await screen.findByTestId(/data-modal/);
+    await user.click(document.querySelector('.modal-backdrop')!);
+    expect(dataModal).not.toBeInTheDocument();
+  });
+
+  it("renders Bayonetta's Moves data", async () => {
+    renderFighterDetails();
+    expect(await screen.findByTestId(/^moves-table$/, {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(screen.getByRole('table')).toBeInTheDocument();
+  });
+
+  it.each(['throws', 'movements', 'stats'])(
+    "renders Bayonetta's %s data when its DataModal button is clicked",
+    async (dataType) => {
+      const user = renderFighterDetails();
+      const movesTable = await screen.findByTestId(/^moves-table$/, {}, { timeout: 3000 });
+      await user.click(screen.getByTestId(/data-navbar/));
       const dataModal = await screen.findByTestId(/data-modal/);
-      const movesButton = screen.getByRole('button', { name: /moves/i });
-      expect(dataModal).toBeInTheDocument();
-      expect(movesButton).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /throws/i })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /movements/i })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /stats/i })).toBeInTheDocument();
-      await act(() => userEvent.click(movesButton));
-      expect(dataModal).not.toBeInTheDocument();
-    });
-
-    it("closes the DataModal component when the outside of the modal is clicked", async () => {
-      renderWithProviders(<FighterDetails />);
-      userEvent.click(await screen.findByTestId(/data-navbar/));
-      const dataModal = await screen.findByTestId(/data-modal/);
-      const modalBackdrop = document.querySelector('.modal-backdrop');
-      await act(() => userEvent.click(modalBackdrop));
-      expect(dataModal).not.toBeInTheDocument();
-    });
-
-    it("renders Bayonetta's Moves data", async () => {
-      renderWithProviders(<FighterDetails />);
-      const movesTable = await (waitFor(() => screen.findByTestId(/^moves-table$/), { timeout: 3000 }));
-      expect(movesTable).toBeInTheDocument();
-      expect(screen.getByRole('table')).toBeInTheDocument();
-    });
-
-    it("renders Bayonetta's throw data when DataModal's throws button is clicked", async () => {
-      renderWithProviders(<FighterDetails />);
-      const movesTable = await (waitFor(() => screen.findByTestId(/^moves-table$/), { timeout: 3000 }));
-      userEvent.click(await screen.findByTestId(/data-navbar/));
-      const dataModal = await screen.findByTestId(/data-modal/);
-      const throwButton = await screen.findByRole('button', { name: /throws/i });
-      useParams.mockReturnValue({ fighter: 'bayonetta', currentDataType: 'throws' });
-      await act(() => userEvent.click(throwButton));
+      mockParams({ fighter: 'bayonetta', currentDataType: dataType });
+      await user.click(screen.getByRole('button', { name: new RegExp(dataType, 'i') }));
       expect(dataModal).not.toBeInTheDocument();
       expect(movesTable).not.toBeInTheDocument();
-      expect(await screen.findByTestId(/^throws-table$/)).toBeInTheDocument();
-    });
-
-    it("renders Bayonetta's movement data when DataModal's movements button is clicked", async () => {
-      renderWithProviders(<FighterDetails />);
-      const movesTable = await (waitFor(() => screen.findByTestId(/^moves-table$/), { timeout: 3000 }));
-      userEvent.click(await screen.findByTestId(/data-navbar/));
-      const dataModal = await screen.findByTestId(/data-modal/);
-      const movementButton = await screen.findByRole('button', { name: /movements/i });
-      useParams.mockReturnValue({ fighter: 'bayonetta', currentDataType: 'movements' });
-      await act(() => userEvent.click(movementButton));
-      expect(dataModal).not.toBeInTheDocument();
-      expect(movesTable).not.toBeInTheDocument();
-      expect(await screen.findByTestId(/^movements-table$/)).toBeInTheDocument();
-    });
-
-    it("renders Bayonetta's stat data when DataModal's stats button is clicked", async () => {
-      renderWithProviders(<FighterDetails />);
-      const movesTable = await (waitFor(() => screen.findByTestId(/^moves-table$/), { timeout: 3000 }));
-      userEvent.click(await screen.findByTestId(/data-navbar/));
-      const dataModal = await screen.findByTestId(/data-modal/);
-      const statButton = await screen.findByRole('button', { name: /stats/i });
-      useParams.mockReturnValue({ fighter: 'bayonetta', currentDataType: 'stats' });
-      await act(() => userEvent.click(statButton));
-      expect(dataModal).not.toBeInTheDocument();
-      expect(movesTable).not.toBeInTheDocument();
-      expect(await screen.findByTestId(/^stats-table$/)).toBeInTheDocument();
-    });
-  })
+      expect(await screen.findByTestId(`${dataType}-table`)).toBeInTheDocument();
+    },
+  );
 });
