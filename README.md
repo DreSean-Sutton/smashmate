@@ -15,7 +15,7 @@ Come test it out here: https://smashmate.dreseansutton.com/
 ## Technologies Used
 
 - [react](https://reactjs.org/)
-- [react-router](https://reactrouter.com/en/main)^6.x
+- [react-router](https://reactrouter.com/en/main)
 - [react-bootstrap](https://react-bootstrap.github.io/)
 - Vanilla CSS
 - [typescript](https://www.typescriptlang.org/)
@@ -26,6 +26,7 @@ Come test it out here: https://smashmate.dreseansutton.com/
 - [AWS](https://aws.amazon.com/)
 - EC2
 - SSH
+- Elastic Beanstalk
 - [jest](https://jestjs.io/)
 - [react-testing-library](https://testing-library.com/docs/react-testing-library/intro/)
 - [express](https://expressjs.com/)
@@ -34,20 +35,20 @@ Come test it out here: https://smashmate.dreseansutton.com/
 - [nock](https://github.com/nock/nock)
 - [jsonwebtoken](https://github.com/auth0/node-jsonwebtoken)
 - [argon2](https://github.com/ranisalt/node-argon2)
-- [create-react-app](https://create-react-app.dev/)
 
 ## Features
 
-- User can see a list of all Fighters including their images and names
+- User can see a list of all Fighters including their default image and name
 - User can click on Fighters and scroll through their frame data which includes:
   - Moves
   - Throws
   - Movements
   - Stats
-- User can favorite characters and and see a list of only favorited Fighters (Yes, even Ness)
+- User can favorite characters and see a list of only favorited Fighters (Yes, even Ness)
 - User can delete favorite Fighters from their list
 - User can log in allowing:
   - Favorites to be saved across devices
+- User can search for specific fighters
 
 ### Functions in Action
 
@@ -61,5 +62,4 @@ Come test it out here: https://smashmate.dreseansutton.com/
 ## Upcoming Features
 
 - User will be able to filter Fighters by their Fighter type
-- User can search for specific fighters by utilizing a search bar
 - User can add their own notes to fighters
