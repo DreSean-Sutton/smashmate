@@ -1,83 +1,61 @@
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import App from '../../App';
-import React from 'react';
-import { screen, act } from '@testing-library/react';
-import '@testing-library/user-event';
-import userEvent from '@testing-library/user-event'
-import '@testing-library/jest-dom';
-import 'jest-extended';
 import { renderWithProviders } from '../../util/test-utils';
+
+// These tests call the real Ultimate API at FIGHTER_API_URL, so it must be running.
+
+async function openSearchbar() {
+  const user = userEvent.setup();
+  renderWithProviders(<App />);
+  await user.click(await screen.findByTestId(/search-icon/i));
+  const searchbar = screen.getByTestId(/searchbar/i);
+  const input = screen.getByRole('textbox', { name: /search for a fighter/i });
+  return { user, searchbar, input };
+}
+
+beforeEach(() => window.history.pushState({}, '', '/'));
 
 describe("searchbar", () => {
 
-  test("Searchbar and search icon are toggleable", async () => {
-    renderWithProviders(<App />);
+  it("opens focused and closes when the overlay is clicked", async () => {
+    const { user, searchbar, input } = await openSearchbar();
+    const overlay = screen.getByTestId(/overlay/i);
+    expect(input).toHaveFocus();
+    expect(screen.queryByTestId(/search-icon/i)).not.toBeInTheDocument();
 
-    const searchIcon = await screen.findByTestId(/search-icon/i);
-    userEvent.click(searchIcon);
-    const searchbar = await screen.findByTestId(/searchbar/i);
-    const searchbarInput: any = searchbar.querySelector('input');
-    const overlay = await screen.findByTestId(/overlay/i);
-    expect(searchbar).toBeInTheDocument();
-    expect(overlay).toBeInTheDocument();
-    expect(searchbarInput).toHaveFocus();
-    expect(searchIcon).not.toBeInTheDocument();
-    await act(() => userEvent.click(overlay));
+    await user.click(overlay);
     expect(searchbar).not.toBeInTheDocument();
     expect(overlay).not.toBeInTheDocument();
-  })
+    expect(screen.getByTestId(/search-icon/i)).toBeInTheDocument();
+  });
 
   it("closes the searchbar when 'enter' is pressed", async () => {
-    renderWithProviders(<App />);
-
-    const searchIcon = await screen.findByTestId(/search-icon/i);
-    userEvent.click(searchIcon);
-    const searchbar = await screen.findByTestId(/searchbar/i);
-    const searchbarInput: any = searchbar.querySelector('input');
-    const overlay = await screen.findByTestId(/overlay/i);
-    expect(searchbar).toBeInTheDocument();
-    expect(overlay).toBeInTheDocument();
-    await act(() => userEvent.type(searchbarInput, '{enter}'));
+    const { user, searchbar, input } = await openSearchbar();
+    await user.type(input, '{Enter}');
     expect(searchbar).not.toBeInTheDocument();
-    expect(overlay).not.toBeInTheDocument();
-  })
+    expect(screen.queryByTestId(/overlay/i)).not.toBeInTheDocument();
+  });
 
   it("maintains the last input when searchbar is reopened", async () => {
-    renderWithProviders(<App />);
-
-    let searchIcon = await screen.findByTestId(/search-icon/i);
-    userEvent.click(searchIcon);
-    let searchbar = await screen.findByTestId(/searchbar/i);
-    let searchbarInput: any = searchbar.querySelector('input');
-    let overlay = await screen.findByTestId(/overlay/i);
-    expect(searchbar).toBeInTheDocument();
-    expect(overlay).toBeInTheDocument();
-    expect(searchbarInput.value).toBe('');
-    userEvent.type(searchbarInput, 'ba{enter}');
-    searchIcon = await screen.findByTestId(/search-icon/i);
-    userEvent.click(searchIcon);
-    searchbar = await screen.findByTestId(/searchbar/i);
-    searchbarInput = searchbar.querySelector('input');
-    expect(searchbarInput.value).toBe('ba');
-    expect(searchbar).toBeInTheDocument();
-  })
+    const { user, input } = await openSearchbar();
+    expect(input).toHaveValue('');
+    await user.type(input, 'ba{Enter}');
+    await user.click(screen.getByTestId(/search-icon/i));
+    expect(screen.getByRole('textbox', { name: /search for a fighter/i })).toHaveValue('ba');
+  });
 
   it("correctly filters character cards from user input", async () => {
-    renderWithProviders(<App />);
+    const { user, input } = await openSearchbar();
+    await user.type(input, 'ba');
+    const cardColumn = (fighter: string) => screen.getByTestId(fighter).closest('.card-column');
+    // Filtered cards stay in the DOM and are hidden with Bootstrap's d-none class
+    expect(cardColumn('banjo')).not.toHaveClass('d-none');
+    expect(cardColumn('bayonetta')).not.toHaveClass('d-none');
+    expect(cardColumn('bowser')).toHaveClass('d-none');
 
-    const searchIcon = await screen.findByTestId(/search-icon/i);
-    userEvent.click(searchIcon);
-    const searchbar = await screen.findByTestId(/searchbar/i);
-    const searchbarInput: any = searchbar.querySelector('input');
-    await act(() => userEvent.type(searchbarInput, 'ba'));
-    const banjo = await screen.findByTestId('banjo')
-    const bayonetta = await screen.findByTestId('bayonetta')
-    const bowser = await screen.findByTestId('bowser')
-    expect(searchbarInput).toHaveValue('ba');
-    expect(banjo.closest('.card-column')).not.toHaveClass('d-none');
-    expect(bayonetta.closest('.card-column')).not.toHaveClass('d-none');
-    expect(bowser.closest('.card-column')).toHaveClass('d-none'); // .not.toBeInTheDocument() is not working. Possibly due to being a bootstrap d-none class?
-    await act(() => userEvent.type(searchbarInput, '{backspace}'));
-    expect(searchbarInput).toHaveValue('b');
-    expect(bowser).not.toHaveClass('d-none');
-  })
-})
+    await user.type(input, '{Backspace}');
+    expect(input).toHaveValue('b');
+    expect(cardColumn('bowser')).not.toHaveClass('d-none');
+  });
+});

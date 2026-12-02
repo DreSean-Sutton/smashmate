@@ -1,0 +1,10 @@
+{
+  // The root tsconfig excludes tests, so without this file the editor type-checks them
+  // in an inferred project that has no Jest globals ("Cannot find name 'jest'").
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["jest", "node", "@testing-library/jest-dom", "jest-extended"]
+  },
+  "include": ["./**/*", "../util/**/*", "../**/*.d.ts"],
+  "exclude": []
+}

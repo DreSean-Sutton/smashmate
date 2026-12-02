@@ -44,7 +44,12 @@
     "testEnvironment": "jsdom",
     "collectCoverage": true,
     "collectCoverageFrom": [
-      "<rootDir>/src/**"
+      "<rootDir>/src/**",
+      "!<rootDir>/src/main.tsx",
+      "!<rootDir>/src/**/*.d.ts",
+      "!<rootDir>/src/util/test-utils.tsx",
+      "!<rootDir>/src/util/test-fixtures.ts",
+      "!<rootDir>/src/util/matchMedia.mock.ts"
     ],
     "coverageThreshold": {
       "global": {

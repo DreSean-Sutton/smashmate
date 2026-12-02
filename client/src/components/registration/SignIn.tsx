@@ -64,7 +64,7 @@ export default function SignIn () {
     setValidated(false);
     event.preventDefault();
     const form = event.currentTarget;
-    const { email, password } = form;
+    const { email, password } = form.elements;
     email.setCustomValidity('');
     password.setCustomValidity('');
     const myQuery = {

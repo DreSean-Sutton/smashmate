@@ -48,7 +48,7 @@ export default function CreateAccount() {
     setValidated(false);
     event.preventDefault();
     const form: any = event.currentTarget;
-    const { username, email, password, confirmPassword } = form;
+    const { username, email, password, confirmPassword } = form.elements;
     username.setCustomValidity('');
     email.setCustomValidity('');
     if(password && password.value !== confirmPassword.value) {
@@ -59,7 +59,6 @@ export default function CreateAccount() {
     if(!form.reportValidity()) {
       event.stopPropagation();
     } else {
-      console.error({favorites})
       const profile: Profile = {
         username: username.value,
         email: email.value,
