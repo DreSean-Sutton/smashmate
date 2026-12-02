@@ -6,7 +6,7 @@ import { renderWithProviders } from '../../../../util/test-utils';
 
 jest.mock('../../../../lib/fetch-details-data', () => ({ __esModule: true, default: jest.fn() }));
 
-const dataTypes = [
+const dataTypes: [string, string][] = [
   ['moves', 'Moves'],
   ['throws', 'Grabs/Throws'],
   ['movements', 'Dodges/Rolls'],

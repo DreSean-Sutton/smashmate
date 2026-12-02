@@ -9,7 +9,7 @@ const CREATE_ACCOUNT_PATH = '/registration/create-account';
 function renderCreateAccount() {
   const user = userEvent.setup();
   renderWithProviders(<User />);
-  async function submit({ password = 'password123', confirmPassword = password } = {}) {
+  async function submit({ password = 'password123', confirmPassword = password }: { password?: string; confirmPassword?: string } = {}) {
     await user.type(screen.getByLabelText('Username'), 'testuser');
     await user.type(screen.getByLabelText('Email'), 'test@example.com');
     await user.type(screen.getByLabelText('Password'), password);
